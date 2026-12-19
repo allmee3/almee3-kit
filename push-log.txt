@@ -1,2 +1,0 @@
-==== رفع Almee3Kit إلى GitHub ==== 
-Initialized empty Git repository in C:/Users/almee/OneDrive/Desktop/apple/almee3-kit/.git/

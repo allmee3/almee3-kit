@@ -13,17 +13,22 @@ import MessageUI
 /// صفحة «عن المطوّر».
 /// - titleFont: الخط الفني للاسم و«لا إله إلا الله» (افتراضيًا Amiri إن كان مضمّنًا في التطبيق).
 /// - appIcon: صورة أيقونة التطبيق. إن تُركت تُقرأ من Assets باسم DevIcon، وإلا من أيقونة التطبيق.
+/// - language: «ar» أو «en» لفرض اللغة (للتطبيقات التي فيها اختيار لغة داخلي)، وإلا لغة الجهاز.
 public struct Almee3DeveloperView: View {
     @Environment(\.openURL) private var openURL
     @State private var showMail = false
 
     private let titleFont: (CGFloat) -> Font
     private let appIcon: Image?
+    private let language: String?
 
-    public init(titleFont: ((CGFloat) -> Font)? = nil, appIcon: Image? = nil) {
+    public init(titleFont: ((CGFloat) -> Font)? = nil, appIcon: Image? = nil, language: String? = nil) {
         self.titleFont = titleFont ?? { Almee3Theme.amiri($0) }
         self.appIcon = appIcon
+        self.language = language
     }
+
+    private func t(_ key: String) -> String { kitText(key, language: language) }
 
     static let email = "almee3@almee3.com"
     static let storeURL = URL(string: "https://apps.apple.com/developer/id6839996679")!
@@ -35,7 +40,7 @@ public struct Almee3DeveloperView: View {
             ?? Bundle.main.object(forInfoDictionaryKey: "CFBundleName") as? String ?? ""
     }
     private var subject: String {
-        String(format: kitText("dev.subject"), appName)
+        String(format: t("dev.subject"), appName)
     }
 
     public var body: some View {
@@ -43,7 +48,7 @@ public struct Almee3DeveloperView: View {
             VStack(spacing: 28) {
                 VStack(spacing: 14) {
                     DevAppIcon(image: appIcon)
-                    Text(verbatim: kitText("dev.name"))
+                    Text(verbatim: t("dev.name"))
                         .font(titleFont(28))
                         .foregroundStyle(Almee3Theme.brand)
                         .multilineTextAlignment(.center)
@@ -53,13 +58,13 @@ public struct Almee3DeveloperView: View {
 
                 #if os(iOS)
                 VStack(spacing: 0) {
-                    row(icon: "envelope.fill", title: kitText("dev.contact"),
-                        value: kitText("dev.contact.sub"), divider: true) { contact() }
+                    row(icon: "envelope.fill", title: t("dev.contact"),
+                        value: t("dev.contact.sub"), divider: true) { contact() }
                     row(icon: "message.fill", title: "WhatsApp",
-                        value: kitText("dev.whatsapp.sub"), divider: true) { openWhatsApp() }
-                    row(icon: "square.grid.2x2.fill", title: kitText("dev.apps"),
-                        value: kitText("dev.apps.sub"), divider: true) { openURL(Self.storeURL) }
-                    row(icon: "globe", title: kitText("dev.site"),
+                        value: t("dev.whatsapp.sub"), divider: true) { openWhatsApp() }
+                    row(icon: "square.grid.2x2.fill", title: t("dev.apps"),
+                        value: t("dev.apps.sub"), divider: true) { openURL(Self.storeURL) }
+                    row(icon: "globe", title: t("dev.site"),
                         value: "almee3.com", divider: false) { openURL(Self.siteURL) }
                 }
                 .modifier(DevCard())
@@ -85,7 +90,7 @@ public struct Almee3DeveloperView: View {
             .frame(maxWidth: .infinity)
         }
         .almee3Screen()
-        .navigationTitle(kitText("dev.title"))
+        .navigationTitle(t("dev.title"))
         #if os(iOS)
         .navigationBarTitleDisplayMode(.inline)
         .sheet(isPresented: $showMail) {
